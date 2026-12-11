@@ -3,9 +3,27 @@
     var closeButton = document.getElementById('menu-close');
     var sidebar = document.getElementById('sidebar');
     var gallery = document.getElementById('gallery');
+    var folderVideos = {
+        'Follow Me - Video Edit': 'https://player.vimeo.com/video/1254671241?h=c495aaa183'
+    };
+    var folderNotes = {
+        'Follow Me - Video Edit': 'full resolution availible in video settings'
+    };
+    var folderCoverOnly = {
+        'ComfyUI Prompt Generator': true
+    };
+    var folderCentered = {
+        'ComfyUI Prompt Generator': true
+    };
+    var detailNote = document.getElementById('detail-note');
+    var detailPrev = document.getElementById('detail-prev');
+    var detailNext = document.getElementById('detail-next');
     var detail = document.getElementById('detail');
     var detailTitle = document.getElementById('detail-title');
     var detailImages = document.getElementById('detail-images');
+    var resume = document.getElementById('resume');
+    var resumeProductions = document.getElementById('resume-productions');
+    var renderedResume = null;
     var siteTitle = document.title;
     var renderedFolders = null;
 
@@ -65,25 +83,64 @@
     function showRoute(scroll) {
         var folder = findFolder();
 
+        if (window.location.hash === '#resume') {
+            gallery.hidden = true;
+            detail.hidden = true;
+            detailImages.innerHTML = '';
+            resume.hidden = false;
+            document.title = 'Resume | ' + siteTitle;
+
+            if (scroll) {
+                window.scrollTo(0, 0);
+            }
+            return;
+        }
+
+        resume.hidden = true;
+
         if (!folder) {
             detail.hidden = true;
+            detailImages.innerHTML = '';
             gallery.hidden = false;
             document.title = siteTitle;
             return;
         }
 
         detailTitle.textContent = folder.name;
-        detailImages.innerHTML = '';
-        folder.images.forEach(function (name) {
-            var image = document.createElement('img');
+        detailNote.textContent = folderNotes[folder.name] || '';
+        detailNote.hidden = !folderNotes[folder.name];
+        detail.classList.toggle('detail-centered', !!folderCentered[folder.name]);
 
-            image.onerror = function () {
-                image.remove();
-            };
-            image.src = imagePath(folder, name);
-            image.alt = folder.name;
-            detailImages.appendChild(image);
+        var entries = getFolders().filter(function (item) {
+            return item.images && item.images.length;
         });
+        var index = entries.indexOf(folder);
+
+        detailPrev.href = '#' + encodeURIComponent(entries[(index - 1 + entries.length) % entries.length].name);
+        detailNext.href = '#' + encodeURIComponent(entries[(index + 1) % entries.length].name);
+        detailImages.innerHTML = '';
+        if (folderVideos[folder.name]) {
+            var video = document.createElement('iframe');
+
+            video.src = folderVideos[folder.name];
+            video.title = folder.name;
+            video.referrerPolicy = 'strict-origin-when-cross-origin';
+            video.allow = 'autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share';
+            video.allowFullscreen = true;
+            detailImages.appendChild(video);
+        } else {
+            folder.images.slice(folderCoverOnly[folder.name] ? 1 : 0).forEach(function (name) {
+                var image = document.createElement('img');
+
+                image.onerror = function () {
+                    image.remove();
+                };
+                image.src = imagePath(folder, name);
+                image.alt = folder.name;
+                image.loading = 'lazy';
+                detailImages.appendChild(image);
+            });
+        }
         document.title = folder.name + ' | ' + siteTitle;
 
         gallery.hidden = true;
@@ -105,6 +162,14 @@
 
         image.onerror = function () {
             tile.remove();
+        };
+        image.onload = function () {
+            var ratio = image.naturalHeight / image.naturalWidth;
+            var wide = image.naturalWidth / image.naturalHeight >= 1.5;
+
+            tile.classList.toggle('tile-wide', wide);
+            tile.style.setProperty('--rows', Math.round((wide ? 3 : 2) * ratio * 16));
+            tile.style.setProperty('--rows-medium', Math.round((wide ? 2 : 1) * ratio * 16));
         };
         image.src = imagePath(folder, folder.images[0]);
         image.alt = folder.name;
@@ -137,12 +202,59 @@
         return true;
     }
 
+    function addProduction(item) {
+        var production = document.createElement('article');
+        var image = document.createElement('img');
+        var list = document.createElement('dl');
+
+        production.className = 'production';
+
+        image.onerror = function () {
+            image.remove();
+        };
+        image.src = 'Menu/Resume/posters/' + encodeURIComponent(item.poster);
+        image.alt = item.title || '';
+
+        [
+            [item.type, item.title],
+            ['Year', item.year],
+            ['Role', item.role],
+            ['Company', item.company]
+        ].forEach(function (row) {
+            var label = document.createElement('dt');
+            var value = document.createElement('dd');
+
+            label.textContent = row[0] || '';
+            value.textContent = row[1] || '';
+            list.appendChild(label);
+            list.appendChild(value);
+        });
+
+        production.appendChild(image);
+        production.appendChild(list);
+        resumeProductions.appendChild(production);
+    }
+
+    function loadResume() {
+        var data = window.resumeData || null;
+        var key = JSON.stringify(data);
+
+        if (key === renderedResume) {
+            return;
+        }
+
+        renderedResume = key;
+        resumeProductions.innerHTML = '';
+        ((data && data.productions) || []).forEach(addProduction);
+    }
+
     function refreshFolders() {
         var script = document.createElement('script');
 
         script.src = 'images.js?t=' + Date.now();
         script.onload = function () {
             script.remove();
+            loadResume();
             if (loadFolders()) {
                 showRoute(false);
             }
@@ -155,12 +267,17 @@
 
     gallery.addEventListener('click', closeMenuOnClick);
     detail.addEventListener('click', closeMenuOnClick);
+    resume.addEventListener('click', closeMenuOnClick);
     window.addEventListener('hashchange', function () {
+        setMenu(false);
         showRoute(true);
     });
     loadFolders();
+    loadResume();
     showRoute(true);
-    setInterval(refreshFolders, 2000);
+    if (window.location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)) {
+        setInterval(refreshFolders, 2000);
+    }
 
     document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape') {

@@ -25,7 +25,7 @@
         <div class="sidebar-content">
             <nav class="sidebar-nav">
                 <a href="index.html">Home</a>
-                <a href="#">Resume</a>
+                <a href="#resume">Resume</a>
                 <a href="#">Github</a>
             </nav>
 
@@ -50,13 +50,45 @@
     <main class="gallery" id="gallery"></main>
 
     <section class="detail" id="detail" hidden>
-        <a class="detail-back" href="#" aria-label="Back to gallery">
+        <a class="detail-back" id="detail-prev" href="#" aria-label="Previous entry">
             <svg viewBox="0 0 12 24" width="12" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M10 2L2 12l8 10"/>
             </svg>
         </a>
+        <a class="detail-next" id="detail-next" href="#" aria-label="Next entry">
+            <svg viewBox="0 0 12 24" width="12" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 2l8 10-8 10"/>
+            </svg>
+        </a>
         <h1 class="detail-title" id="detail-title"></h1>
+        <p class="detail-note" id="detail-note" hidden></p>
         <div class="detail-images" id="detail-images"></div>
+    </section>
+
+    <section class="resume" id="resume" hidden>
+        <h1 class="resume-heading">Resume</h1>
+        <div class="resume-body">
+            <img class="resume-photo" src="Menu/Resume/profile_pic.png" alt="Sophia Boss">
+
+            <div class="resume-profile">
+                <h2 class="resume-name">Sophia Boss</h2>
+                <p class="resume-role">Technical Artist</p>
+                <p class="resume-location">Los Angeles, United States</p>
+                <div class="resume-social">
+                    <a href="#" aria-label="Email">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="2" y="5" width="20" height="14" rx="2"/>
+                            <path d="M2.5 6.5L12 13l9.5-6.5"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="resume-productions">
+                <h2 class="resume-section-title">Productions</h2>
+                <div id="resume-productions"></div>
+            </div>
+        </div>
     </section>
 
     <script src="images.js"></script>

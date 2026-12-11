@@ -20,7 +20,20 @@ function Get-ImageList {
             }
         })
 
-    'window.galleryFolders = ' + (ConvertTo-Json -InputObject $folders -Depth 3 -Compress) + ";`n"
+    $resume = 'null'
+    $resumePath = Join-Path $root 'Menu\Resume\resume.json'
+
+    if (Test-Path -LiteralPath $resumePath) {
+        try {
+            $raw = (Get-Content -LiteralPath $resumePath -Raw -Encoding UTF8).Trim()
+            $null = $raw | ConvertFrom-Json -ErrorAction Stop
+            $resume = $raw
+        } catch {
+        }
+    }
+
+    'window.galleryFolders = ' + (ConvertTo-Json -InputObject $folders -Depth 3 -Compress) + ";`n" +
+    'window.resumeData = ' + $resume + ";`n"
 }
 
 do {
