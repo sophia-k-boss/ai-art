@@ -1,0 +1,1 @@
+window.galleryFolders = [{"name":"Krea2 turbo Landscape","images":["1_Krea2_turbo_00033_.png","Krea2_turbo_00019_.png","Krea2_turbo_00024_.png"]},{"name":"Krea2 turbo Portrait","images":["Krea2_turbo_00041_.png"]}];
