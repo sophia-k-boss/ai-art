@@ -18,6 +18,9 @@
     var folderLast = {
         'ComfyUI Prompt Generator': true
     };
+    var folderCompact = {
+        'Follow Me - Video Edit': true
+    };
     var detailNote = document.getElementById('detail-note');
     var detailPrev = document.getElementById('detail-prev');
     var detailNext = document.getElementById('detail-next');
@@ -29,6 +32,8 @@
     var renderedResume = null;
     var siteTitle = document.title;
     var renderedFolders = null;
+
+    document.body.classList.toggle('layout-blocks', (window.siteConfig || {}).layout === 'blocks');
 
     function setMenu(open) {
         document.body.classList.toggle('menu-open', open);
@@ -119,6 +124,7 @@
         detailNote.textContent = folderNotes[folder.name] || '';
         detailNote.hidden = !folderNotes[folder.name];
         detail.classList.toggle('detail-centered', !!folderCentered[folder.name]);
+        detail.classList.toggle('detail-compact', !!folderCompact[folder.name]);
 
         var entries = getFolders().filter(function (item) {
             return item.images && item.images.length;
@@ -138,7 +144,7 @@
             video.allowFullscreen = true;
             detailImages.appendChild(video);
         }
-        folder.images.slice(folderCoverOnly[folder.name] ? 1 : 0).forEach(function (name) {
+        folder.images.slice(folderCoverOnly[folder.name] && folder.images.length > 1 ? 1 : 0).forEach(function (name) {
             var image = document.createElement('img');
 
             image.onerror = function () {
@@ -149,7 +155,7 @@
             image.loading = 'lazy';
             detailImages.appendChild(image);
         });
-        document.title
+        document.title = folder.name + ' | ' + siteTitle;
 
         gallery.hidden = true;
         detail.hidden = false;

@@ -173,6 +173,8 @@ body.menu-open .sidebar {
     grid-template-columns: repeat(8, 1fr);
     grid-auto-rows: calc((100vw - var(--rail-width)) / 128);
     grid-auto-flow: dense;
+    min-height: 100vh;
+    align-content: center;
     transition: transform 0.4s ease;
 }
 
@@ -295,6 +297,10 @@ body.menu-open .resume {
 .detail-centered .detail-images {
     flex: 1;
     justify-content: center;
+}
+
+.detail-compact .detail-title {
+    padding-top: 20px;
 }
 
 .detail-images img {
@@ -430,6 +436,36 @@ body.menu-open .resume {
 
 .production dd {
     margin: 0;
+}
+
+/* Blocks layout */
+.layout-blocks .gallery {
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: auto;
+    gap: 24px;
+    padding: 24px;
+}
+
+.layout-blocks .tile {
+    grid-column: auto;
+    grid-row: auto;
+    aspect-ratio: 1;
+}
+
+.layout-blocks .tile img {
+    height: 100%;
+}
+
+@media (max-width: 1000px) {
+    .layout-blocks .gallery {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    .layout-blocks .gallery {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (hover: none) {
