@@ -15,6 +15,9 @@
     var folderCentered = {
         'ComfyUI Prompt Generator': true
     };
+    var folderLast = {
+        'ComfyUI Prompt Generator': true
+    };
     var detailNote = document.getElementById('detail-note');
     var detailPrev = document.getElementById('detail-prev');
     var detailNext = document.getElementById('detail-next');
@@ -49,7 +52,13 @@
     }
 
     function getFolders() {
-        return window.galleryFolders || [];
+        var folders = window.galleryFolders || [];
+
+        return folders.filter(function (folder) {
+            return !folderLast[folder.name];
+        }).concat(folders.filter(function (folder) {
+            return folderLast[folder.name];
+        }));
     }
 
     function imagePath(folder, name) {
@@ -128,20 +137,19 @@
             video.allow = 'autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share';
             video.allowFullscreen = true;
             detailImages.appendChild(video);
-        } else {
-            folder.images.slice(folderCoverOnly[folder.name] ? 1 : 0).forEach(function (name) {
-                var image = document.createElement('img');
-
-                image.onerror = function () {
-                    image.remove();
-                };
-                image.src = imagePath(folder, name);
-                image.alt = folder.name;
-                image.loading = 'lazy';
-                detailImages.appendChild(image);
-            });
         }
-        document.title = folder.name + ' | ' + siteTitle;
+        folder.images.slice(folderCoverOnly[folder.name] ? 1 : 0).forEach(function (name) {
+            var image = document.createElement('img');
+
+            image.onerror = function () {
+                image.remove();
+            };
+            image.src = imagePath(folder, name);
+            image.alt = folder.name;
+            image.loading = 'lazy';
+            detailImages.appendChild(image);
+        });
+        document.title
 
         gallery.hidden = true;
         detail.hidden = false;
