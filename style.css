@@ -222,20 +222,9 @@ body.menu-open .resume {
 
 .tile-label {
     position: relative;
-    padding-left: 16px;
     font-size: 17px;
     font-weight: 600;
     color: #fff;
-}
-
-.tile-label::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: 4px;
-    width: 9px;
-    height: 3px;
-    background: #fff;
 }
 
 /* Detail view */
@@ -300,7 +289,7 @@ body.menu-open .resume {
 }
 
 .detail-compact .detail-title {
-    padding-top: 20px;
+    padding: 20px 0 8px;
 }
 
 .detail-images img {
@@ -336,7 +325,7 @@ body.menu-open .resume {
 
 .resume-body {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
     grid-template-rows: auto 1fr;
     column-gap: 40px;
     max-width: 1160px;

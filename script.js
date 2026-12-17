@@ -4,7 +4,11 @@
     var sidebar = document.getElementById('sidebar');
     var gallery = document.getElementById('gallery');
     var folderVideos = {
-        'Follow Me - Video Edit': 'https://player.vimeo.com/video/1254671241?h=c495aaa183'
+        'Follow Me - Video Edit': 'https://player.vimeo.com/video/1254671241?h=c495aaa183',
+        'Worlds - Composite': [
+            'https://player.vimeo.com/video/1255987406?autopause=0&player_id=0&app_id=58479&quality=720p',
+            'https://player.vimeo.com/video/1255993551?autopause=0&player_id=0&app_id=58479&quality=1080p'
+        ]
     };
     var folderNotes = {
         'Follow Me - Video Edit': 'full resolution availible in video settings'
@@ -19,7 +23,8 @@
         'ComfyUI Prompt Generator': true
     };
     var folderCompact = {
-        'Follow Me - Video Edit': true
+        'Follow Me - Video Edit': true,
+        'Worlds - Composite': true
     };
     var detailNote = document.getElementById('detail-note');
     var detailPrev = document.getElementById('detail-prev');
@@ -58,12 +63,25 @@
 
     function getFolders() {
         var folders = window.galleryFolders || [];
-
-        return folders.filter(function (folder) {
+        var orderedFolders = folders.filter(function (folder) {
             return !folderLast[folder.name];
         }).concat(folders.filter(function (folder) {
             return folderLast[folder.name];
         }));
+
+        return orderedFolders.map(function (folder, index) {
+            return { folder: folder, index: index };
+        }).sort(function (left, right) {
+            var leftMatch = left.folder.name.match(/^(\d+)_/);
+            var rightMatch = right.folder.name.match(/^(\d+)_/);
+
+            var leftOrder = leftMatch ? Number(leftMatch[1]) : Number.POSITIVE_INFINITY;
+            var rightOrder = rightMatch ? Number(rightMatch[1]) : Number.POSITIVE_INFINITY;
+
+            return leftOrder - rightOrder || left.index - right.index;
+        }).map(function (item) {
+            return item.folder;
+        });
     }
 
     function imagePath(folder, name) {
@@ -102,7 +120,7 @@
             detail.hidden = true;
             detailImages.innerHTML = '';
             resume.hidden = false;
-            document.title = 'Resume | ' + siteTitle;
+            document.title = 'Productions | ' + siteTitle;
 
             if (scroll) {
                 window.scrollTo(0, 0);
@@ -120,11 +138,11 @@
             return;
         }
 
-        detailTitle.textContent = folder.name;
-        detailNote.textContent = folderNotes[folder.name] || '';
-        detailNote.hidden = !folderNotes[folder.name];
-        detail.classList.toggle('detail-centered', !!folderCentered[folder.name]);
-        detail.classList.toggle('detail-compact', !!folderCompact[folder.name]);
+        detailTitle.textContent = folderTitle(folder);
+        detailNote.textContent = folderSetting(folderNotes, folder) || '';
+        detailNote.hidden = !folderSetting(folderNotes, folder);
+        detail.classList.toggle('detail-centered', !!folderSetting(folderCentered, folder));
+        detail.classList.toggle('detail-compact', !!folderSetting(folderCompact, folder));
 
         var entries = getFolders().filter(function (item) {
             return item.images && item.images.length;
@@ -134,17 +152,22 @@
         detailPrev.href = '#' + encodeURIComponent(entries[(index - 1 + entries.length) % entries.length].name);
         detailNext.href = '#' + encodeURIComponent(entries[(index + 1) % entries.length].name);
         detailImages.innerHTML = '';
-        if (folderVideos[folder.name]) {
-            var video = document.createElement('iframe');
+        if (folderSetting(folderVideos, folder)) {
+            var configuredVideos = folderSetting(folderVideos, folder);
+            var videos = Array.isArray(configuredVideos) ? configuredVideos : [configuredVideos];
 
-            video.src = folderVideos[folder.name];
-            video.title = folder.name;
-            video.referrerPolicy = 'strict-origin-when-cross-origin';
-            video.allow = 'autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share';
-            video.allowFullscreen = true;
-            detailImages.appendChild(video);
+            videos.forEach(function (source) {
+                var video = document.createElement('iframe');
+
+                video.src = source;
+                video.title = folder.name;
+                video.referrerPolicy = 'strict-origin-when-cross-origin';
+                video.allow = 'autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share';
+                video.allowFullscreen = true;
+                detailImages.appendChild(video);
+            });
         }
-        folder.images.slice(folderCoverOnly[folder.name] && folder.images.length > 1 ? 1 : 0).forEach(function (name) {
+        folder.images.slice(folderSetting(folderCoverOnly, folder) && folder.images.length > 1 ? 1 : 0).forEach(function (name) {
             var image = document.createElement('img');
 
             image.onerror = function () {
@@ -190,7 +213,7 @@
 
         overlay.className = 'tile-overlay';
         label.className = 'tile-label';
-        label.textContent = folder.name;
+        label.textContent = folderTitle(folder);
 
         overlay.appendChild(label);
         tile.appendChild(image);
@@ -294,8 +317,26 @@
     }
 
     document.addEventListener('keydown', function (event) {
+        if (!detail.hidden && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+            event.preventDefault();
+            (event.key === 'ArrowLeft' ? detailPrev : detailNext).click();
+            return;
+        }
+
         if (event.key === 'Escape') {
             setMenu(false);
         }
     });
+
+    function displayFolderName(name) {
+        return name.replace(/^\d+_+/, '').replace(/^_+/, '');
+    }
+
+    function folderTitle(folder) {
+        return displayFolderName(folder.title || folder.name);
+    }
+
+    function folderSetting(settings, folder) {
+        return settings[folder.name] || settings[folderTitle(folder)];
+    }
 })();
